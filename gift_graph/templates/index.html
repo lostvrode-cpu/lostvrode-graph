@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gift Graph — Главная</title>
+    <link rel="stylesheet" href="static/style.css">
+    <script src="https://d3js.org/d3.v7.min.js"></script>
+</head>
+<body>
+    <nav>
+        <a href="index.html" class="logo">🎁 <span>Gift</span>Graph</a>
+        <div class="links">
+            <a href="index.html" class="active">Главная</a>
+            <a href="graph.html" >Граф</a>
+            <a href="timeline.html" >Хронология</a>
+            <a href="top.html" >Топ</a>
+        </div>
+    </nav>
+    <div class="container">
+
+        <div class="card">
+            <h2>📊 Общая статистика</h2>
+            <div class="stats-grid">
+                <div class="stat-box">
+                    <div class="value" id="stat-total">{total_gifts}</div>
+                    <div class="label">Всего подарков</div>
+                </div>
+                <div class="stat-box">
+                    <div class="value" id="stat-users">{unique_users}</div>
+                    <div class="label">Уникальных людей</div>
+                </div>
+                <div class="stat-box">
+                    <div class="value" id="stat-mutual">{mutual_count}</div>
+                    <div class="label">Взаимных связей</div>
+                </div>
+                <div class="stat-box">
+                    <div class="value" id="stat-oneway">{oneway_count}</div>
+                    <div class="label">Односторонних</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>🕐 Последние подарки</h2>
+            <table class="data-table">
+                <thead>
+                    <tr><th>Когда</th><th>Кому</th><th>ID подарка</th><th>Кол-во</th></tr>
+                </thead>
+                <tbody>
+                    {recent_rows}
+                </tbody>
+            </table>
+        </div>
+
+        <div class="card">
+            <h2>🔗 Быстрые ссылки</h2>
+            <p><a href="graph.html">🌐 Интерактивный граф</a> — визуализация всех связей</p>
+            <p><a href="timeline.html">📅 Хронология</a> — история подарков по датам</p>
+            <p><a href="top.html">🏆 Топ</a> — кто больше всех дарит и получает</p>
+        </div>
+
+    </div>
+</body>
+</html>

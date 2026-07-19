@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gift Graph — Профиль</title>
+    <link rel="stylesheet" href="static/style.css">
+    <script src="https://d3js.org/d3.v7.min.js"></script>
+</head>
+<body>
+    <nav>
+        <a href="index.html" class="logo">🎁 <span>Gift</span>Graph</a>
+        <div class="links">
+            <a href="index.html" >Главная</a>
+            <a href="graph.html" >Граф</a>
+            <a href="timeline.html" >Хронология</a>
+            <a href="top.html" >Топ</a>
+        </div>
+    </nav>
+    <div class="container">
+
+        <div class="card">
+            <h2>👤 Профиль пользователя</h2>
+            <div class="stats-grid">
+                <div class="stat-box">
+                    <div class="value" id="user-id">{user_id}</div>
+                    <div class="label">ID</div>
+                </div>
+                <div class="stat-box">
+                    <div class="value" id="user-sent">{sent_count}</div>
+                    <div class="label">Отправлено</div>
+                </div>
+                <div class="stat-box">
+                    <div class="value" id="user-received">{received_count}</div>
+                    <div class="label">Получено</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>🎁 Подарки</h2>
+            <table class="data-table">
+                <thead>
+                    <tr><th>Когда</th><th>От кого / Кому</th><th>ID подарка</th><th>Кол-во</th></tr>
+                </thead>
+                <tbody>
+                    {user_gifts_rows}
+                </tbody>
+            </table>
+        </div>
+
+    </div>
+</body>
+</html>

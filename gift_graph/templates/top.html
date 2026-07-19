@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gift Graph — Топ</title>
+    <link rel="stylesheet" href="static/style.css">
+    <script src="https://d3js.org/d3.v7.min.js"></script>
+</head>
+<body>
+    <nav>
+        <a href="index.html" class="logo">🎁 <span>Gift</span>Graph</a>
+        <div class="links">
+            <a href="index.html" >Главная</a>
+            <a href="graph.html" >Граф</a>
+            <a href="timeline.html" >Хронология</a>
+            <a href="top.html" class="active">Топ</a>
+        </div>
+    </nav>
+    <div class="container">
+
+        <div class="card">
+            <h2>🏆 Топ дарителей</h2>
+            <table class="data-table">
+                <thead>
+                    <tr><th>#</th><th>ID</th><th>Отправлено</th></tr>
+                </thead>
+                <tbody>
+                    {top_senders}
+                </tbody>
+            </table>
+        </div>
+
+        <div class="card">
+            <h2>🎁 Топ получателей</h2>
+            <table class="data-table">
+                <thead>
+                    <tr><th>#</th><th>ID</th><th>Получено</th></tr>
+                </thead>
+                <tbody>
+                    {top_receivers}
+                </tbody>
+            </table>
+        </div>
+
+    </div>
+</body>
+</html>

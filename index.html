@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Userbot Control</title>
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        :root {
+            --tg-bg: var(--tg-theme-bg-color, #0d1117);
+            --tg-text: var(--tg-theme-text-color, #c9d1d9);
+            --tg-hint: var(--tg-theme-hint-color, #8b949e);
+            --tg-link: var(--tg-theme-link-color, #58a6ff);
+            --tg-button: var(--tg-theme-button-color, #58a6ff);
+            --tg-button-text: var(--tg-theme-button-text-color, #ffffff);
+            --tg-secondary: var(--tg-theme-secondary-bg-color, #161b22);
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background: var(--tg-bg);
+            color: var(--tg-text);
+            min-height: 100vh;
+            padding-bottom: 2rem;
+        }
+
+        .header {
+            padding: 1.5rem 1rem 1rem;
+            text-align: center;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .header h1 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #58a6ff, #a371f7);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .header p {
+            color: var(--tg-hint);
+            font-size: 0.85rem;
+            margin-top: 0.25rem;
+        }
+
+        .status-bar {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            padding: 0.75rem 1rem;
+            background: var(--tg-secondary);
+            margin: 0.5rem 1rem;
+            border-radius: 12px;
+        }
+
+        .status-item {
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+            font-size: 0.8rem;
+            color: var(--tg-hint);
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #3fb950;
+            box-shadow: 0 0 8px #3fb950;
+            animation: pulse 2s infinite;
+        }
+
+        .status-dot.offline {
+            background: #f85149;
+            box-shadow: 0 0 8px #f85149;
+            animation: none;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .section {
+            margin: 1rem;
+            background: var(--tg-secondary);
+            border-radius: 16px;
+            overflow: hidden;
+            border: 1px solid rgba(255,255,255,0.05);
+        }
+
+        .section-title {
+            padding: 1rem 1rem 0.5rem;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: var(--tg-hint);
+            font-weight: 600;
+        }
+
+        .module-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 0.5rem;
+            padding: 0.5rem;
+        }
+
+        .module-btn {
+            background: rgba(88, 166, 255, 0.1);
+            border: 1px solid rgba(88, 166, 255, 0.2);
+            border-radius: 12px;
+            padding: 1rem 0.75rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            color: var(--tg-text);
+            font-size: 0.85rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.4rem;
+        }
+
+        .module-btn:hover {
+            background: rgba(88, 166, 255, 0.2);
+            transform: translateY(-2px);
+        }
+
+        .module-btn:active {
+            transform: scale(0.97);
+        }
+
+        .module-btn .icon {
+            font-size: 1.5rem;
+        }
+
+        .module-btn.active {
+            background: rgba(63, 185, 80, 0.15);
+            border-color: rgba(63, 185, 80, 0.4);
+        }
+
+        .module-btn.active .status-indicator {
+            color: #3fb950;
+        }
+
+        .action-btn {
+            display: block;
+            width: calc(100% - 2rem);
+            margin: 0.5rem 1rem;
+            padding: 1rem;
+            background: var(--tg-button);
+            color: var(--tg-button-text);
+            border: none;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-align: center;
+            text-decoration: none;
+        }
+
+        .action-btn:hover {
+            opacity: 0.9;
+            transform: translateY(-1px);
+        }
+
+        .action-btn.secondary {
+            background: var(--tg-secondary);
+            color: var(--tg-text);
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .stats-row {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 0.5rem;
+            padding: 0.5rem;
+        }
+
+        .stat-card {
+            background: rgba(255,255,255,0.03);
+            border-radius: 10px;
+            padding: 0.75rem;
+            text-align: center;
+        }
+
+        .stat-card .value {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--tg-link);
+        }
+
+        .stat-card .label {
+            font-size: 0.7rem;
+            color: var(--tg-hint);
+            margin-top: 0.2rem;
+        }
+
+        .footer {
+            text-align: center;
+            padding: 2rem 1rem;
+            color: var(--tg-hint);
+            font-size: 0.75rem;
+        }
+
+        .gift-preview {
+            background: linear-gradient(135deg, rgba(163, 113, 247, 0.1), rgba(88, 166, 255, 0.1));
+            border: 1px solid rgba(163, 113, 247, 0.3);
+            border-radius: 16px;
+            margin: 1rem;
+            padding: 1.5rem;
+            text-align: center;
+        }
+
+        .gift-preview h3 {
+            font-size: 1.1rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .gift-preview p {
+            color: var(--tg-hint);
+            font-size: 0.85rem;
+        }
+
+        .gift-preview .gift-icon {
+            font-size: 3rem;
+            margin-bottom: 0.5rem;
+        }
+
+        @media (max-width: 380px) {
+            .module-grid { grid-template-columns: 1fr; }
+            .stats-row { grid-template-columns: repeat(2, 1fr); }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🎁 Userbot Control</h1>
+        <p>Панель управления юзерботом</p>
+    </div>
+
+    <div class="status-bar">
+        <div class="status-item">
+            <div class="status-dot" id="bot-status"></div>
+            <span id="bot-status-text">Онлайн</span>
+        </div>
+        <div class="status-item">
+            <span>🕐</span>
+            <span id="uptime">--:--</span>
+        </div>
+    </div>
+
+    <div class="section">
+        <div class="section-title">📊 Статистика</div>
+        <div class="stats-row">
+            <div class="stat-card">
+                <div class="value" id="stat-gifts">0</div>
+                <div class="label">Подарков</div>
+            </div>
+            <div class="stat-card">
+                <div class="value" id="stat-users">0</div>
+                <div class="label">Людей</div>
+            </div>
+            <div class="stat-card">
+                <div class="value" id="stat-messages">0</div>
+                <div class="label">Сообщений</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="section">
+        <div class="section-title">⚡ Модули</div>
+        <div class="module-grid">
+            <div class="module-btn" onclick="toggleModule('online_status')">
+                <span class="icon">🟢</span>
+                <span>Онлайн 24/7</span>
+                <span class="status-indicator" id="mod-online">●</span>
+            </div>
+            <div class="module-btn" onclick="toggleModule('anti_delete')">
+                <span class="icon">🗑</span>
+                <span>Анти-удаление</span>
+                <span class="status-indicator" id="mod-antidel">●</span>
+            </div>
+            <div class="module-btn" onclick="toggleModule('self_destruct')">
+                <span class="icon">📸</span>
+                <span>Исчезающий контент</span>
+                <span class="status-indicator" id="mod-selfdest">●</span>
+            </div>
+            <div class="module-btn" onclick="toggleModule('eyes')">
+                <span class="icon">👀</span>
+                <span>Глаза</span>
+                <span class="status-indicator" id="mod-eyes">●</span>
+            </div>
+            <div class="module-btn" onclick="toggleModule('stalker')">
+                <span class="icon">🕵️</span>
+                <span>Сталкер</span>
+                <span class="status-indicator" id="mod-stalker">●</span>
+            </div>
+            <div class="module-btn" onclick="sendCommand('gift')">
+                <span class="icon">🎁</span>
+                <span>Отправить Gift</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="gift-preview">
+        <div class="gift-icon">🎁</div>
+        <h3>Граф подарков</h3>
+        <p>Интерактивная визуализация всех подарков</p>
+        <button class="action-btn" onclick="openGraph()" style="margin-top: 1rem;">
+            🌐 Открыть граф
+        </button>
+    </div>
+
+    <div class="section">
+        <div class="section-title">🛠 Действия</div>
+        <button class="action-btn" onclick="sendCommand('fake_typing')">
+            ⌨️ Fake typing
+        </button>
+        <button class="action-btn" onclick="sendCommand('fake_voice')">
+            🎙 Fake голосовое
+        </button>
+        <button class="action-btn" onclick="sendCommand('fake_video')">
+            📹 Fake видео
+        </button>
+        <button class="action-btn secondary" onclick="sendCommand('stats')">
+            📊 Моя статистика
+        </button>
+        <button class="action-btn secondary" onclick="sendCommand('id_lookup')">
+            🔍 ID по @username
+        </button>
+    </div>
+
+    <div class="footer">
+        Userbot Control v2.0<br>
+        Нажми кнопку — бот пришлёт диалог в Telegram
+    </div>
+
+    <script>
+        const tg = window.Telegram.WebApp;
+        tg.ready();
+        tg.expand();
+
+        // Тема
+        document.documentElement.style.setProperty("--tg-theme-bg-color", tg.themeParams.bg_color || "#0d1117");
+        document.documentElement.style.setProperty("--tg-theme-text-color", tg.themeParams.text_color || "#c9d1d9");
+        document.documentElement.style.setProperty("--tg-theme-hint-color", tg.themeParams.hint_color || "#8b949e");
+        document.documentElement.style.setProperty("--tg-theme-link-color", tg.themeParams.link_color || "#58a6ff");
+        document.documentElement.style.setProperty("--tg-theme-button-color", tg.themeParams.button_color || "#58a6ff");
+        document.documentElement.style.setProperty("--tg-theme-button-text-color", tg.themeParams.button_text_color || "#ffffff");
+
+        // Время
+        function updateTime() {
+            const now = new Date();
+            document.getElementById("uptime").textContent = 
+                now.getHours().toString().padStart(2,"0") + ":" + 
+                now.getMinutes().toString().padStart(2,"0");
+        }
+        updateTime();
+        setInterval(updateTime, 60000);
+
+        // Отправка данных боту
+        function sendCommand(cmd) {
+            tg.sendData(JSON.stringify({action: cmd}));
+            tg.showPopup({
+                title: "Отправлено",
+                message: "Бот пришлёт следующий шаг в чат",
+                buttons: [{type: "ok"}]
+            });
+        }
+
+        function toggleModule(module) {
+            tg.sendData(JSON.stringify({action: "toggle_module", module: module}));
+            tg.showPopup({
+                title: "Переключение",
+                message: "Модуль будет включён/выключён",
+                buttons: [{type: "ok"}]
+            });
+        }
+
+        function openGraph() {
+            tg.openLink("https://lostvrode-graph.pages.dev");
+        }
+
+        // Закрытие при свайпе вниз
+        tg.enableClosingConfirmation();
+    </script>
+</body>
+</html>
